@@ -39,8 +39,9 @@ main() {
         [[ $H != *..* ]] || { skip "$H" "path contains .."; continue; }
         TEXT=$(adr "set home $HOME_REL; show alert -p \\\"originating_timestamp > systimestamp-$MIN/1440\\\" -term" \
                | tail -c $((ALERT_CAP + 1)) && echo x) || TEXT=''        # x keeps trailing newlines countable
+        [[ -n $TEXT ]] || { skip "$H" "adrci failed or timed out"; continue; }          # no x: the pipe failed
         TEXT=${TEXT%x}
-        [[ -n $TEXT ]] || { skip "$H" "adrci failed or timed out"; continue; }
+        [[ -n $TEXT ]] || { skip "$H" "adrci exited 0 but printed nothing"; continue; }  # 19c prints a header
         [[ $TEXT != DIA-* ]] || { skip "$H" "adrci error"; continue; }
         # A failed "set home" lists every home, each under "ADR Home = ...:". Ours is first, at byte 1.
         # Only [[ ]] tests on TEXT: ${TEXT#literal} that does not match is quadratic in bash (hours on 5 MB).
