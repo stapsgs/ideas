@@ -30,6 +30,9 @@ The collector runs as `ssh -C oracle@dbhost 'timeout -k 10 300 bash --norc --nop
 - Limits, each reported in the stream when it cuts something (`|COUNT|` line per ADR home): newest 5 MB of
   alert text per home, first 2 MB per trace, 100 trace files sent per home (at most 1000 names checked),
   200 MB per host. Every home that is not read gets a `|SKIP|where|why` line.
+- Commented-out `/etc/oratab` lines are ignored. If such a home has an `adrci` and no active line names it, it gets
+  a `|SKIP|` line. `adrci` lists every database under its ADR base, so a database that shares a base with an
+  active home is still read.
 - A trace is read only if `readlink -f` puts it inside the ADR home that mentioned it.
 - The body is inside `main()`, called on the last line, so a transfer cut off half way runs nothing.
 - Section markers carry a random number per run, so log text cannot fake a section.

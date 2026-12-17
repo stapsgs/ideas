@@ -22,7 +22,7 @@ main() {
   {
     echo "$MARK|HOST|$HOSTNAME|$MIN"
     [[ -r /etc/oratab ]] || skip /etc/oratab "not readable"
-    for OH in $(cut -s -d: -f2 /etc/oratab 2>/dev/null); do
+    for OH in $(grep -v '^[[:space:]]*#' /etc/oratab 2>/dev/null | cut -s -d: -f2); do
       [[ $OH =~ $SAFE && $SEEN != *" $OH "* ]] || continue     # not a path, or the same home again
       SEEN="$SEEN$OH "
       [[ -x $OH/bin/adrci ]] || { skip "$OH" "no adrci in this Oracle home"; continue; }
@@ -75,6 +75,12 @@ main() {
         echo "$MARK|COUNT|$H|$CUT|$SENT|$BAD|$LEFT"
       done
       (( FOUND )) || skip "$OH" "adrci listed no database or ASM home"
+    done
+    # A home that only a commented-out line names is not used, but it is reported.
+    for OH in $(grep '^[[:space:]]*#' /etc/oratab 2>/dev/null | cut -s -d: -f2); do
+      [[ $OH =~ $SAFE && $SEEN != *" $OH "* && -x $OH/bin/adrci ]] || continue
+      SEEN="$SEEN$OH "
+      skip "$OH" "commented out in /etc/oratab, its adrci was not run"
     done
     echo
     echo "$MARK|END|$READ"

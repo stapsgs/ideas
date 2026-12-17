@@ -420,10 +420,10 @@ def build(results, outdir, minutes, title="Oracle alert logs and traces", extra=
                 nerr += level == "err"
                 nwarn += level == "warn"
                 for c in found if level == "err" else ():
-                    k = codes.setdefault(c, {"n": 0, "src": set(), "last": t})
+                    k = codes.setdefault(c, {"n": 0, "src": set(), "first": t, "last": t})
                     k["n"] += 1
                     k["src"].add(src)
-                    k["last"] = max(k["last"], t)
+                    k["first"], k["last"] = min(k["first"], t), max(k["last"], t)
                 for kind, klv in ks:
                     k = kinds.setdefault(kind, {"n": 0, "src": {}, "first": t, "last": t, "codes": {}, "level": klv})
                     k["n"] += 1
@@ -481,10 +481,10 @@ def build(results, outdir, minutes, title="Oracle alert logs and traces", extra=
                                  for s, n in sorted(k["src"].items()))))
         h.append("</table>")
     if codes:
-        h.append("<h2>Errors by code</h2><table><tr><th>Code</th><th>Entries</th><th>Last seen</th><th>Where</th></tr>")
+        h.append("<h2>Errors by code</h2><table><tr><th>Code</th><th>Entries</th><th>First seen</th><th>Last seen</th><th>Where</th></tr>")
         for c, k in sorted(codes.items(), key=lambda x: (-x[1]["n"], x[0])):
-            h.append('<tr><td><span class="code">%s</span></td><td class="num">%d</td><td>%s</td><td>%s</td></tr>'
-                     % (c, k["n"], k["last"].strftime("%Y-%m-%d %H:%M:%S %z"),
+            h.append('<tr><td><span class="code">%s</span></td><td class="num">%d</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+                     % (c, k["n"], k["first"].strftime("%Y-%m-%d %H:%M:%S %z"), k["last"].strftime("%Y-%m-%d %H:%M:%S %z"),
                         " ".join('<span class="chip">%s</span>' % html.escape(s) for s in sorted(k["src"]))))
         h.append("</table>")
     if trace_rows:
