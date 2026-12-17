@@ -8,6 +8,7 @@ an activity strip per instance (click a bar to jump to that minute) and a merged
 | File | Runs on | What it does |
 |---|---|---|
 | `collect.sh` | the database host, piped over ssh, never installed | read-only; prints the alert text of the last N minutes (via `adrci`) and the first 2 MB of each trace it mentions |
+| `collect.bat` | a Windows workstation | `collect.bat oracle@db1 120`: runs the collector on one host through the built-in ssh, saves `out.txt`, then builds the page if Python is installed. The remote command is tested; the batch file itself has not been run on Windows yet |
 | `alertviewer.py` | your workstation (Python 3.8+, standard library) | runs the collector on one or more hosts in parallel and builds the page |
 | `dgviewer.py` | your workstation | primary + standby on one page: log sequence generated / received / applied, apply stalls, redo apply (MRP) state; live over ssh or offline from copied `alert_SID.log[.gz]` files and trace folders |
 
